@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>แอป รายรับ-รายจ่าย ส่วนบุคคล</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Kanit', sans-serif;
+      background: #0f172a;
+      background-image: 
+        linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px),
+        linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .card {
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      backdrop-filter: blur(10px);
+    }
+    .dropdown-content {
+      display: none;
+      position: absolute;
+      background: rgba(15, 23, 42, 0.98);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      min-width: 220px;
+      z-index: 1000;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      overflow: hidden;
+    }
+    .dropdown-item {
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .dropdown-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+    .brand-logo {
+      font-size: 12px;
+      font-weight: bold;
+      color: white;
+      padding: 2px 6px;
+      border-radius: 4px;
+      min-width: 50px;
+      text-align: center;
+    }
+    .logo-bbl { background: #0033a0; }
+    .logo-kbank { background: #009933; }
+    .logo-ktb { background: #f26522; }
+    .logo-fc { background: #f7931e; }
+    .logo-central { background: #d40000; }
+    .logo-shopee { background: #ee4d2d; }
+    .logo-utx { background: #e60014; }
+    .logo-lazada { background: #f7931e; }
+    .logo-line { background: #00c300; }
+    .text-green { color: #10b981; }
+    .text-red { color: #ef4444; }
+    .text-blue { color: #3b82f6; }
+  </style>
+</head>
+<body class="text-white min-h-screen">
+  <div class="container mx-auto p-4 max-w-3xl">
+    <!-- Header -->
+    <header class="text-center mb-6">
+      <h1 class="text-3xl font-bold mb-2 bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">แอป รายรับ-รายจ่าย ส่วนบุคคล</h1>
+      <div class="flex justify-center gap-4 mt-3">
+        <div class="relative" id="month-trigger">
+          <button onclick="toggleDropdown('monthDropdown')" class="px-4 py-2 bg-blue-600 rounded-lg font-medium flex items-center gap-1">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5zM1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4H1z"/></svg>
+            <span id="selected-month">เดือนนี้</span>
+          </button>
+          <div id="monthDropdown" class="dropdown-content mt-1">
+            <div onclick="selectPeriod('month', 'มกราคม')" class="dropdown-item">มกราคม</div>
+            <div onclick="selectPeriod('month', 'กุมภาพันธ์')" class="dropdown-item">กุมภาพันธ์</div>
+            <div onclick="selectPeriod('month', 'มีนาคม')" class="dropdown-item">มีนาคม</div>
+            <div onclick="selectPeriod('month', 'เมษายน')" class="dropdown-item">เมษายน</div>
+            <div onclick="selectPeriod('month', 'พฤษภาคม')" class="dropdown-item">พฤษภาคม</div>
+            <div onclick="selectPeriod('month', 'มิถุนายน')" class="dropdown-item">มิถุนายน</div>
+            <div onclick="selectPeriod('month', 'กรกฎาคม')" class="dropdown-item">กรกฎาคม</div>
+            <div onclick="selectPeriod('month', 'สิงหาคม')" class="dropdown-item">สิงหาคม</div>
+            <div onclick="selectPeriod('month', 'กันยายน')" class="dropdown-item">กันยายน</div>
+            <div onclick="selectPeriod('month', 'ตุลาคม')" class="dropdown-item">ตุลาคม</div>
+            <div onclick="selectPeriod('month', 'พฤศจิกายน')" class="dropdown-item">พฤศจิกายน</div>
+            <div onclick="selectPeriod('month', 'ธันวาคม')" class="dropdown-item">ธันวาคม</div>
+          </div>
+        </div>
+
+        <div class="relative" id="year-trigger">
+          <button onclick="toggleDropdown('yearDropdown')" class="px-4 py-2 bg-purple-600 rounded-lg font-medium flex items-center gap-1">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8.5 1a.5.5 0 0 1 .5.5V3h3a.5.5 0 0 1 0 1h-3v1.5a.5.5 0 0 1-1 0V4h-3a.5.5 0 0 1 0-1h3V1.5a.5.5 0 0 1 .5-.5z"/><path d="M1 4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V4zm2 0v10h10V4H3z"/></svg>
+            <span id="selected-year">ปีนี้</span>
+          </button>
+          <div id="yearDropdown" class="dropdown-content mt-1 right-0">
+            <div onclick="selectPeriod('year', '2024')" class="dropdown-item">2024</div>
+            <div onclick="selectPeriod('year', '2023')" class="dropdown-item">2023</div>
+            <div onclick="selectPeriod('year', '2022')" class="dropdown-item">2022</div>
+            <div onclick="selectPeriod('year', '2021')" class="dropdown-item">2021</div>
+            <div onclick="selectPeriod('year', '2020')" class="dropdown-item">2020</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Buttons -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+      <!-- รายรับ -->
+      <div class="relative">
+        <button onclick="toggleDropdown('incomeDropdown')" class="w-full py-4 bg-green-700 hover:bg-green-800 rounded-xl font-semibold transition text-lg flex items-center justify-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12v8"/><path d="m16 16-4-4-4 4"/><path d="M4 4v4h4"/><path d="M20 4v4h-4"/><path d="M4 8h16"/><path d="M8 4v4"/></svg>
+          รายรับ
+        </button>
+        <div id="incomeDropdown" class="dropdown-content mt-2 left-0">
+          <div onclick="addIncome('เงินเดือน'); closeAllDropdowns()" class="dropdown-item">💰 เงินเดือน</div>
+          <div onclick="addIncome('รายรับอื่น'); closeAllDropdowns()" class="dropdown-item">💼 รายรับอื่น</div>
+        </div>
+      </div>
+
+      <!-- รายจ่าย -->
+      <div class="relative">
+        <button onclick="toggleDropdown('expenseDropdown')" class="w-full py-4 bg-red-700 hover:bg-red-800 rounded-xl font-semibold transition text-lg flex items-center justify-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12V4"/><path d="m8 8 4-4 4 4"/><path d="M4 20v-4h4"/><path d="M20 20v-4h-4"/><path d="M4 16h16"/><path d="M8 20v-4"/></svg>
+          รายจ่าย
+        </button>
+        <div id="expenseDropdown" class="dropdown-content mt-2 right-0">
+          <!-- บัตรเครดิต -->
+          <div class="relative group">
+            <div onclick="toggleDropdown('creditDropdown')" class="dropdown-item cursor-pointer">💳 บัตรเครดิต</div>
+            <div id="creditDropdown" class="dropdown-content left-full top-0">
+              <div onclick="addExpense('ธนาคารกรุงเทพฯ'); closeAllDropdowns()" class="dropdown-item"><span class="brand-logo logo-bbl mr-2">BBL</span> ธนาคารกรุงเทพฯ</div>
+              <div onclick="addExpense('กสิกร Visa Shopee'); closeAllDropdowns()" class="dropdown-item"><span class="brand-logo logo-kbank mr-2">KBANK</span> กสิกร Visa Shopee</div>
+              <div onclick="addExpense('กสิกร Visa Platium'); closeAllDropdowns()" class="dropdown-item"><span class="brand-logo logo-kbank mr-2">KBANK</span> กสิกร Visa Platium</div>
+              <div onclick="addExpense('กสิกร Mastercard'); closeAllDropdowns()" class="dropdown-item"><span class="brand-logo logo-kbank mr-2">KBANK</span> กสิกร Mastercard</div>
+              <div onclick="addExpense('กรุงไทย'); closeAllDropdowns()" class="dropdown-item"><span class="brand-logo logo-ktb mr-2">KTB</span> กรุงไทย</div>
+              <div onclick="addExpense('Firstchoice'); closeAllDropdowns()" class="dropdown-item"><span class="brand-logo logo-fc mr-2">FC</span> Firstchoice</div>
+              <div onclick="addExpense('CentralCard'); closeAllDropdowns()" class="dropdown-item"><span class="brand-logo logo-central mr-2">CENTRAL</span> CentralCard</div>
+            </div>
+          </div>
+
+          <!-- Shopee -->
+          <div class="relative group">
+            <div onclick="toggleDropdown('shopeeDropdown')" class="dropdown-item cursor-pointer"><span class="brand-logo logo-shopee mr-2">SP</span> Shopee</div>
+            <div id="shopeeDropdown" class="dropdown-content left-full top-0">
+              <div onclick="addExpense('sPayLater Utx'); closeAllDropdowns()" class="dropdown-item"><span class="brand-logo logo-utx mr-2">UTX</span> sPayLater Utx</div>
+              <div onclick="addExpense('EssyCash Utx'); closeAllDropdowns()" class="dropdown-item"><span class="brand-logo logo-utx mr-2">UTX</span> EssyCash Utx</div>
+              <div onclick="addExpense('sPayLater Note'); closeAllDropdowns()" class="dropdown-item"><span class="brand-logo logo-shopee mr-2">SP</span> sPayLater Note</div>
+              <div onclick="addExpense('EasyCash Note'); closeAllDropdowns()" class="dropdown-item"><span class="brand-logo logo-shopee mr-2">SP</span> EasyCash Note</div>
+              <div onclick="addExpense('Shopee LimitLater'); closeAllDropdowns()" class="dropdown-item"><span class="brand-logo logo-shopee mr-2">SP</span> Shopee LimitLater</div>
+            </div>
+          </div>
+
+          <!-- อื่น ๆ -->
+          <div onclick="addExpense('Lazada Laz7557'); closeAllDropdowns()" class="dropdown-item"><span class="brand-logo logo-lazada mr-2">LAZ</span> Lazada Laz7557</div>
+          <div onclick="addExpense('Line BK'); closeAllDropdowns()" class="dropdown-item"><span class="brand-logo logo-line mr-2">LINE</span> Line BK</div>
+          <div onclick="addExpense('จ่ายค่าเรียนหลาน'); closeAllDropdowns()" class="dropdown-item">🎓 จ่ายค่าเรียนหลาน</div>
+          <div onclick="addExpense('จ่ายให้แม่'); closeAllDropdowns()" class="dropdown-item">❤️ จ่ายให้แม่</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Total Buttons -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+      <button onclick="calculateTotal()" class="py-4 bg-gradient-to-r from-green-600 to-emerald-700 rounded-xl font-bold text-lg hover:from-green-700 hover:to-emerald-800 transition flex items-center justify-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+        รวมรายรับ
+      </button>
+      <button onclick="calculateTotal()" class="py-4 bg-gradient-to-r from-red-600 to-pink-700 rounded-xl font-bold text-lg hover:from-red-700 hover:to-pink-800 transition flex items-center justify-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+        รวมรายจ่าย
+      </button>
+    </div>
+
+    <!-- Clear Data Button -->
+    <div class="text-center mb-6">
+      <button onclick="clearAllData()" class="px-6 py-2 bg-gray-600 hover:bg-gray-700 rounded-lg font-medium transition flex items-center gap-2 mx-auto">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+        ล้างข้อมูลทั้งหมด
+      </button>
+    </div>
+
+    <!-- Summary Display -->
+    <div class="card p-6 mb-6">
+      <h2 class="text-xl font-semibold mb-4 border-b border-gray-600 pb-2">สรุปยอดเงิน</h2>
+      <div class="space-y-3">
+        <div class="flex justify-between">
+          <span>รวมรายรับ:</span>
+          <span id="total-income" class="font-bold text-green-400">0.00 บาท</span>
+        </div>
+        <div class="flex justify-between">
+          <span>รวมรายจ่าย:</span>
+          <span id="total-expense" class="font-bold text-red-400">0.00 บาท</span>
+        </div>
+        <div class="flex justify-between pt-2 border-t border-gray-600">
+          <span class="font-bold">คงเหลือ:</span>
+          <span id="balance" class="font-bold text-blue-400">0.00 บาท</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Transaction List -->
+    <div class="card p-6">
+      <h2 class="text-xl font-semibold mb-4 border-b border-gray-600 pb-2">รายการที่บันทึก</h2>
+      <ul id="transaction-list" class="space-y-2 max-h-60 overflow-y-auto">
+        <li class="text-gray-400 text-center py-4">ยังไม่มีรายการ</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+    let currentPeriod = { month: null, year: null };
+
+    function saveToStorage() {
+      localStorage.setItem('transactions', JSON.stringify(transactions));
+    }
+
+    function toggleDropdown(id) {
+      const dropdown = document.getElementById(id);
+      const isVisible = dropdown.style.display === 'block';
+
+      // ปิดทั้งหมดก่อน
+      document.querySelectorAll('.dropdown-content').forEach(d => d.style.display = 'none');
+
+      // เปิดเฉพาะที่ต้องการ
+      if (!isVisible) dropdown.style.display = 'block';
+    }
+
+    function closeAllDropdowns() {
+      document.querySelectorAll('.dropdown-content').forEach(d => d.style.display = 'none');
+    }
+
+    function selectPeriod(type, value) {
+      currentPeriod[type] = value;
+      document.getElementById(`selected-${type}`).textContent = value;
+      closeAllDropdowns();
+      renderTransactions();
+      calculateTotal();
+      localStorage.setItem('currentPeriod', JSON.stringify(currentPeriod));
+    }
+
+    // โหลดข้อมูล
+    window.onload = function() {
+      const saved = localStorage.getItem('currentPeriod');
+      if (saved) {
+        currentPeriod = JSON.parse(saved);
+        if (currentPeriod.month) document.getElementById('selected-month').textContent = currentPeriod.month;
+        if (currentPeriod.year) document.getElementById('selected-year').textContent = currentPeriod.year;
+      }
+      renderTransactions();
+      calculateTotal();
+
+      // คลิกนอก dropdown เพื่อปิด
+      document.addEventListener('click', (e) => {
+        const month = document.getElementById('monthDropdown');
+        const year = document.getElementById('yearDropdown');
+        const income = document.getElementById('incomeDropdown');
+        const expense = document.getElementById('expenseDropdown');
+        const credit = document.getElementById('creditDropdown');
+        const shopee = document.getElementById('shopeeDropdown');
+
+        if (!e.target.closest('#month-trigger')) month.style.display = 'none';
+        if (!e.target.closest('#year-trigger')) year.style.display = 'none';
+        if (!e.target.closest('[onclick*="incomeDropdown"]')) income.style.display = 'none';
+        if (!e.target.closest('[onclick*="expenseDropdown"]')) expense.style.display = 'none';
+        if (!e.target.closest('[onclick*="creditDropdown"]')) credit.style.display = 'none';
+        if (!e.target.closest('[onclick*="shopeeDropdown"]')) shopee.style.display = 'none';
+      });
+    };
+
+    function addIncome(category) {
+      const amount = prompt(`กรอกจำนวนเงินสำหรับ "${category}":`);
+      if (amount && !isNaN(amount) && parseFloat(amount) > 0) {
+        transactions.push({
+          type: 'income',
+          category,
+          amount: parseFloat(amount),
+          date: new Date().toLocaleString('th-TH')
+        });
+        saveToStorage();
+        renderTransactions();
+        calculateTotal();
+      }
+    }
+
+    function addExpense(category) {
+      const amount = prompt(`กรอกจำนวนเงินสำหรับ "${category}":`);
+      if (amount && !isNaN(amount) && parseFloat(amount) > 0) {
+        transactions.push({
+          type: 'expense',
+          category,
+          amount: parseFloat(amount),
+          date: new Date().toLocaleString('th-TH')
+        });
+        saveToStorage();
+        renderTransactions();
+        calculateTotal();
+      }
+    }
+
+    function calculateTotal() {
+      const totalIncome = transactions
+        .filter(t => t.type === 'income')
+        .reduce((sum, t) => sum + t.amount, 0);
+      const totalExpense = transactions
+        .filter(t => t.type === 'expense')
+        .reduce((sum, t) => sum + t.amount, 0);
+      const balance = totalIncome - totalExpense;
+
+      document.getElementById('total-income').textContent = totalIncome.toFixed(2) + ' บาท';
+      document.getElementById('total-expense').textContent = totalExpense.toFixed(2) + ' บาท';
+      document.getElementById('balance').textContent = balance.toFixed(2) + ' บาท';
+    }
+
+    function renderTransactions() {
+      const list = document.getElementById('transaction-list');
+      if (transactions.length === 0) {
+        list.innerHTML = '<li class="text-gray-400 text-center py-4">ยังไม่มีรายการ</li>';
+        return;
+      }
+
+      list.innerHTML = '';
+      [...transactions].reverse().forEach((t, index) => {
+        const item = document.createElement('li');
+        item.className = 'flex justify-between items-center p-2 bg-gray-800 rounded-lg text-sm';
+        item.innerHTML = `
+          <div class="flex-1">
+            <span class="block font-medium">${t.category}</span>
+            <span class="text-gray-400">${t.date}</span>
+          </div>
+          <span class="font-bold ${t.type === 'income' ? 'text-green' : 'text-red'}">
+            ${t.type === 'income' ? '+' : '-'}${t.amount.toFixed(2)} บาท
+          </span>
+          <button onclick="deleteTransaction(${index})" class="ml-3 text-red-500 hover:text-red-300">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+          </button>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    function deleteTransaction(index) {
+      if (confirm('ลบรายการนี้หรือไม่?')) {
+        transactions.splice(index, 1);
+        saveToStorage();
+        renderTransactions();
+        calculateTotal();
+      }
+    }
+
+    function clearAllData() {
+      if (confirm('ล้างข้อมูลทั้งหมดหรือไม่?')) {
+        transactions = [];
+        saveToStorage();
+        renderTransactions();
+        calculateTotal();
+      }
+    }
+  </script>
+</body>
+</html>
